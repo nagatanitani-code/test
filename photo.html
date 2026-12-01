@@ -177,7 +177,6 @@ body{
   position: relative;
 }
 
-/* 獲得済みカードの枠線 */
 .hint-set-card.is-unlocked {
   border: 2px solid #28a745;
   box-shadow: 0 8px 22px rgba(40, 167, 69, 0.2);
@@ -199,7 +198,6 @@ body{
   border-right: 2px dashed rgba(77, 160, 255, 0.25); 
 }
 
-/* 獲得済みの場合、左側のフレームセルをタップ可能にする */
 .hint-set-card.is-unlocked .cell-frame {
   cursor: pointer;
 }
@@ -207,7 +205,6 @@ body{
   opacity: 0.8;
 }
 
-/* 右側の地図セル：画像が見切れないように縦並びレイアウト＆タップ拡大対応 */
 .cell-location {
   background: #f8fafc;
   cursor: pointer;
@@ -229,7 +226,6 @@ body{
   box-sizing: border-box;
 }
 
-/* 地図画像全体が見切れないようにcontainに変更 */
 .cell-location .map-img-wrap {
   position: relative;
   width: 100%;
@@ -248,7 +244,6 @@ body{
   object-fit: contain;
 }
 
-/* 地図拡大アイコンバッジ */
 .zoom-badge {
   position: absolute;
   top: 6px;
@@ -278,7 +273,6 @@ body{
   color: white;
 }
 
-/* 獲得済みカードに表示する「タップで撮影」バッジ */
 .shoot-badge {
   position: absolute;
   bottom: 8px;
@@ -299,7 +293,6 @@ body{
   display: block;
 }
 
-/* ヒントテキストは地図の下にスッキリ配置して画像に被らないようにする */
 .hint-overlay {
   width: 100%;
   padding-top: 6px;
@@ -317,9 +310,6 @@ body{
   line-height: 1.35;
 }
 
-/* ======================
-   地図拡大モーダル
-====================== */
 #mapZoomModal {
   position: fixed;
   inset: 0;
@@ -428,7 +418,6 @@ body{
   object-fit: fill;   
 }
 
-/* 撮影ボタン：通常は中央下部に配置 */
 #captureBtn{
   position: fixed;
   bottom: 30px;
@@ -448,12 +437,10 @@ body{
   white-space: nowrap;
 }
 
-/* 2つ目のフォトフレーム（frame2.png）用：撮影ボタンを少し上に配置 */
 #captureBtn.pos-up {
   bottom: 100px;
 }
 
-/* 閉じるボタン：右上部に配置 */
 #closeFrameBtn {
   position: fixed;
   top: 20px;
@@ -470,6 +457,44 @@ body{
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(0,0,0,0.3);
   white-space: nowrap;
+}
+
+/* iPhone用 撮影結果プレビューモーダル */
+#iosPreviewModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.92);
+  z-index: 60000;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  gap: 16px;
+}
+#iosPreviewGuide {
+  color: #ffdf6d;
+  font-size: 16px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.5;
+}
+#iosPreviewImg {
+  max-width: 90%;
+  max-height: 70vh;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+}
+#closeIosPreviewBtn {
+  padding: 12px 28px;
+  border: none;
+  border-radius: 14px;
+  background: #ff5500;
+  color: white;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
 }
 
 .mindar-ui-scanning {
@@ -490,11 +515,8 @@ mindar-image="imageTargetSrc: targets.mind; maxTrack:1; autoStart:false; uiScann
 vr-mode-ui="enabled:false"
 device-orientation-permission-ui="enabled:false">
   <a-camera position="0 0 0" look-controls="enabled:false"></a-camera>
-  <!-- マーカー1：frame.png -->
   <a-entity id="targetPhoto1" mindar-image-target="targetIndex:10"></a-entity>
-  <!-- マーカー2：frame2.png -->
   <a-entity id="targetPhoto2" mindar-image-target="targetIndex:11"></a-entity>
-  <!-- マーカー3：frame3.png -->
   <a-entity id="targetPhoto3" mindar-image-target="targetIndex:12"></a-entity>
 </a-scene>
 
@@ -523,7 +545,6 @@ device-orientation-permission-ui="enabled:false">
   <h1 style="margin: 0; font-size: 38px;">場所確認</h1>
   <div class="hintSubGuide">獲得済みフレームをタップで撮影！<br>右の地図をタップすると拡大できるよ！</div>
   <div class="hintContainer">
-    <!-- スポット1 -->
     <div class="hint-set-card" data-spot-id="8" data-frame-src="frame.png">
       <div class="set-cell cell-frame">
         <span class="cell-tag tag-frame">未獲得</span>
@@ -541,7 +562,6 @@ device-orientation-permission-ui="enabled:false">
       </div>
     </div>
 
-    <!-- スポット2 (frame2.png) -->
     <div class="hint-set-card" data-spot-id="9" data-frame-src="frame2.png">
       <div class="set-cell cell-frame">
         <span class="cell-tag tag-frame">未獲得</span>
@@ -559,7 +579,6 @@ device-orientation-permission-ui="enabled:false">
       </div>
     </div>
 
-    <!-- スポット3 (frame3.png) -->
     <div class="hint-set-card" data-spot-id="10" data-frame-src="frame3.png">
       <div class="set-cell cell-frame">
         <span class="cell-tag tag-frame">未獲得</span>
@@ -580,7 +599,6 @@ device-orientation-permission-ui="enabled:false">
   <button id="closeHintBtn" class="backBtn">戻る</button>
 </div>
 
-<!-- 地図拡大モーダル -->
 <div id="mapZoomModal">
   <button id="closeMapZoomBtn">×</button>
   <img id="mapZoomImg" src="">
@@ -597,7 +615,7 @@ device-orientation-permission-ui="enabled:false">
     <h3>② 写真の保存の仕方</h3>
     <p>マーカーを読み込むとフォトフレームが画面いっぱいに表示され、スキャン枠が非表示になります。<strong><span>📸 撮影する</span></strong>ボタンを押すと写真が保存されます。一度獲得したフレームは「場所確認」からいつでも撮影できます。</p>
     <h3>📱 iPhone (iOS) をお使いの方</h3>
-    <p>撮影ボタンを押すと別タブ（白い画面）で写真が開きます。開いた写真を<strong><span>長押し</span></strong>して公式の「"写真"に追加」または保存を選んでください。</p>
+    <p>撮影ボタンを押すと画面に写真が表示されます。表示された写真を<strong><span>長押し</span></strong>して「"写真"に追加」または保存を選んでください。</p>
     <h3>🤖 Android をお使いの方</h3>
     <p>撮影ボタンを押すと、自動的にファイル（photo_spot.jpg）が端末にダウンロードされます。</p>
   </div>
@@ -609,6 +627,13 @@ device-orientation-permission-ui="enabled:false">
 </div>
 <button id="captureBtn">📸 撮影する</button>
 <button id="closeFrameBtn">❌ 閉じる</button>
+
+<!-- iPhone用 撮影結果プレビューモーダル -->
+<div id="iosPreviewModal">
+  <div id="iosPreviewGuide">画像を長押しして「写真に保存」を選んでね！</div>
+  <img id="iosPreviewImg" src="">
+  <button id="closeIosPreviewBtn">閉じる</button>
+</div>
 
 <canvas id="captureCanvas" style="display:none;"></canvas>
 
@@ -630,21 +655,23 @@ const mapZoomImg = el("#mapZoomImg");
 const mapZoomCaption = el("#mapZoomCaption");
 const closeMapZoomBtn = el("#closeMapZoomBtn");
 
+const iosPreviewModal = el("#iosPreviewModal");
+const iosPreviewImg = el("#iosPreviewImg");
+const closeIosPreviewBtn = el("#closeIosPreviewBtn");
+
 const canvas = el("#captureCanvas");
 const ctx = canvas.getContext("2d", { alpha: false }); 
 const frame = el("#overlayFrameImg");
 
 let isFrameActive = false;
-let launchedFromHint = false; // 場所確認から直接撮影モードに入ったかどうかのフラグ
+let launchedFromHint = false;
 
-// マーカーIDとフレーム画像・保存IDの対応設定
 const photoSpots = [
   { targetId: "#targetPhoto1", spotId: "8",  frameSrc: "frame.png" },
   { targetId: "#targetPhoto2", spotId: "9",  frameSrc: "frame2.png" },
   { targetId: "#targetPhoto3", spotId: "10", frameSrc: "frame3.png" }
 ];
 
-// カメラ停止共通処理
 async function stopARCamera() {
   const arSystem = mainScene.systems["mindar-image-system"];
   if (arSystem) {
@@ -660,18 +687,15 @@ async function stopARCamera() {
   }
 }
 
-// カメラ起動共通処理（presetFrameSrcが指定されていれば最初からフレームを表示）
 async function startARCamera(presetFrameSrc = null) {
   menuScreen.style.display = "none";
   hintScreen.style.display = "none";
   mainScene.style.display = "block";
 
   if (presetFrameSrc) {
-    // 場所確認から獲得済みフレームを選んで起動した場合
     launchedFromHint = true;
     activatePhotoFrame(presetFrameSrc);
   } else {
-    // 通常のマーカー読み込みモードで起動した場合
     launchedFromHint = false;
     resetPhotoFrame();
   }
@@ -685,27 +709,13 @@ async function startARCamera(presetFrameSrc = null) {
       console.log(e);
     }
   }
-
-  setTimeout(() => {
-    const video = el("video");
-    if (video && video.srcObject) {
-      const track = video.srcObject.getVideoTracks()[0];
-      if (track) {
-        track.applyConstraints({
-          width: { ideal: 3840 },
-          height: { ideal: 2160 }
-        }).catch(err => console.log("4K constraints not supported, falling back", err));
-      }
-    }
-  }, 1000);
+  // ※ iPhoneでカメラ解像度や比率が崩れる原因となる強制4K制約(applyConstraints)を削除しました
 }
 
-// フレーム撮影モードを有効にする共通関数
 function activatePhotoFrame(frameSrc) {
   isFrameActive = true;
   frame.src = frameSrc;
 
-  // 2つ目のフォトフレーム（frame2.png）のときだけ撮影ボタンを少し上に配置
   if (frameSrc === "frame2.png") {
     captureBtn.classList.add("pos-up");
   } else {
@@ -719,7 +729,6 @@ function activatePhotoFrame(frameSrc) {
   backBtn.style.display = "none";          
 }
 
-// フレーム撮影モードを解除し、通常のカメラ探索状態に戻す
 function resetPhotoFrame() {
   isFrameActive = false;
   photoFrameOverlay.style.display = "none";
@@ -730,10 +739,8 @@ function resetPhotoFrame() {
   backBtn.style.display = "block";
 }
 
-// 「❌ 閉じる」ボタンを押したときの処理
 async function handleCloseFrame() {
   if (launchedFromHint) {
-    // 場所確認ページから来ていた場合は、カメラを停止して場所確認ページへ直接戻る
     await stopARCamera();
     resetPhotoFrame();
     mainScene.style.display = "none";
@@ -743,7 +750,6 @@ async function handleCloseFrame() {
     hintScreen.style.display = "flex";
     launchedFromHint = false;
   } else {
-    // 通常のマーカー検索から表示した場合は、マーカー検索画面に戻る
     resetPhotoFrame();
   }
 }
@@ -769,7 +775,6 @@ el("#closeExplainBtn").addEventListener("click", () => { explainScreen.style.dis
 
 closeFrameBtn.addEventListener("click", handleCloseFrame);
 
-// 場所確認カードのUI更新
 function updateHintPreviewUI() {
   document.querySelectorAll(".hint-set-card").forEach(card => {
     const spotId = card.getAttribute("data-spot-id");         
@@ -791,7 +796,6 @@ function updateHintPreviewUI() {
   });
 }
 
-// 左側のフレームセルをタップしたときの処理（獲得済みなら撮影起動）
 document.querySelectorAll(".hint-set-card .cell-frame").forEach(frameCell => {
   frameCell.addEventListener("click", () => {
     const card = frameCell.closest(".hint-set-card");
@@ -804,7 +808,6 @@ document.querySelectorAll(".hint-set-card .cell-frame").forEach(frameCell => {
   });
 });
 
-// 右側の地図セルをタップしたときの処理（拡大表示）
 document.querySelectorAll(".hint-set-card .cell-location").forEach(locCell => {
   locCell.addEventListener("click", () => {
     const img = locCell.querySelector("img");
@@ -815,7 +818,6 @@ document.querySelectorAll(".hint-set-card .cell-location").forEach(locCell => {
   });
 });
 
-// 地図拡大モーダルを閉じる処理
 closeMapZoomBtn.addEventListener("click", () => {
   mapZoomModal.style.display = "none";
 });
@@ -825,33 +827,59 @@ mapZoomModal.addEventListener("click", (e) => {
   }
 });
 
-// 撮影処理（選択されているframe画像を重ねて保存）
+closeIosPreviewBtn.addEventListener("click", () => {
+  iosPreviewModal.style.display = "none";
+});
+
+// 画面の見た目通りの比率・高精細サイズで撮影する処理
 captureBtn.addEventListener("click", async () => {
   try {
     captureBtn.style.display = "none";
     closeFrameBtn.style.display = "none";
     const video = el("video");
-    if (!video) {
+    if (!video || !video.videoWidth || !video.videoHeight) {
       alert("カメラ取得失敗");
       captureBtn.style.display = "block";
       closeFrameBtn.style.display = "block";
       return;
     }
 
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
+    // 画面の縦横比に合わせて高精細キャンバスを作成（上限2000px程度でメモリ負荷を防止）
+    const dpr = Math.min(window.devicePixelRatio || 2, 3);
+    const screenW = window.innerWidth;
+    const screenH = window.innerHeight;
+    canvas.width = Math.round(screenW * dpr);
+    canvas.height = Math.round(screenH * dpr);
 
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    // 画面表示と同じ「中央合わせ（cover）」でカメラ映像を切り抜いて描画（引き伸ばし・比率ズレ防止）
+    const videoAspect = video.videoWidth / video.videoHeight;
+    const canvasAspect = canvas.width / canvas.height;
+    let drawW, drawH, offsetX, offsetY;
 
+    if (videoAspect > canvasAspect) {
+      drawH = canvas.height;
+      drawW = canvas.height * videoAspect;
+      offsetX = (canvas.width - drawW) / 2;
+      offsetY = 0;
+    } else {
+      drawW = canvas.width;
+      drawH = canvas.width / videoAspect;
+      offsetX = 0;
+      offsetY = (canvas.height - drawH) / 2;
+    }
+
+    ctx.drawImage(video, offsetX, offsetY, drawW, drawH);
+
+    // フレーム画像を画面サイズぴったりに重ねて描画
     if (frame.complete) {
       ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
     }
 
-    const imageURL = canvas.toDataURL("image/jpeg", 0.95);
+    const imageURL = canvas.toDataURL("image/jpeg", 0.92);
     if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-      const win = window.open();
-      if (win) win.document.write('<img src="' + imageURL + '" style="width:100%">');
-      location.href = imageURL;
+      // iPhoneでは別タブ遷移によるクラッシュや乱れを防ぐため、専用モーダルで表示して長押し保存させる
+      iosPreviewImg.src = imageURL;
+      iosPreviewModal.style.display = "flex";
     } else {
       const link = document.createElement("a");
       link.download = "photo_spot.jpg";
@@ -866,7 +894,6 @@ captureBtn.addEventListener("click", async () => {
   closeFrameBtn.style.display = "block";
 });
 
-// 各マーカー検出時のイベントを一括登録
 photoSpots.forEach(spot => {
   const targetEl = el(spot.targetId);
   if (!targetEl) return;
