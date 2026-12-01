@@ -11,7 +11,6 @@
 body{
   margin:0;
   overflow:hidden;
-  background:#000;
   font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
 }
 
@@ -486,7 +485,6 @@ body{
   max-height: 70vh;
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(0,0,0,0.6);
-  display: block;
 }
 #closeIosPreviewBtn {
   padding: 12px 28px;
@@ -667,57 +665,12 @@ const frame = el("#overlayFrameImg");
 
 let isFrameActive = false;
 let launchedFromHint = false;
-let defaultVideoConstraints = null;
 
 const photoSpots = [
   { targetId: "#targetPhoto1", spotId: "8",  frameSrc: "frame.png" },
   { targetId: "#targetPhoto2", spotId: "9",  frameSrc: "frame2.png" },
   { targetId: "#targetPhoto3", spotId: "10", frameSrc: "frame3.png" }
 ];
-
-// 現在のアスペクト比を維持したまま解像度だけ引き上げる（上下の白余白・比率ズレを防止）
-async function upgradeCameraResolution() {
-  const video = el("video");
-  if (!video || !video.srcObject) return;
-  const track = video.srcObject.getVideoTracks()[0];
-  if (!track || !track.applyConstraints) return;
-
-  try {
-    const s = track.getSettings ? track.getSettings() : {};
-    if (!defaultVideoConstraints && s.width && s.height) {
-      defaultVideoConstraints = { width: s.width, height: s.height };
-    }
-    const currentAspect = (video.videoWidth && video.videoHeight)
-      ? (video.videoWidth / video.videoHeight)
-      : (s.aspectRatio || (window.innerWidth / window.innerHeight));
-
-    const isPortrait = video.videoHeight >= video.videoWidth;
-    await track.applyConstraints({
-      width: { ideal: isPortrait ? 1080 : 1920 },
-      height: { ideal: isPortrait ? 1920 : 1080 },
-      aspectRatio: { ideal: currentAspect }
-    });
-  } catch (e) {
-    console.log("高解像度切り替えスキップ:", e);
-  }
-}
-
-async function restoreCameraResolution() {
-  if (!defaultVideoConstraints) return;
-  const video = el("video");
-  if (!video || !video.srcObject) return;
-  const track = video.srcObject.getVideoTracks()[0];
-  if (!track || !track.applyConstraints) return;
-
-  try {
-    await track.applyConstraints({
-      width: { ideal: defaultVideoConstraints.width },
-      height: { ideal: defaultVideoConstraints.height }
-    });
-  } catch (e) {
-    console.log("標準解像度復元スキップ:", e);
-  }
-}
 
 async function stopARCamera() {
   const arSystem = mainScene.systems["mindar-image-system"];
@@ -732,7 +685,6 @@ async function stopARCamera() {
     }
     video.remove(); 
   }
-  defaultVideoConstraints = null;
 }
 
 async function startARCamera(presetFrameSrc = null) {
@@ -742,10 +694,10 @@ async function startARCamera(presetFrameSrc = null) {
 
   if (presetFrameSrc) {
     launchedFromHint = true;
-    showFrameUI(presetFrameSrc);
+    activatePhotoFrame(presetFrameSrc);
   } else {
     launchedFromHint = false;
-    hideFrameUI();
+    resetPhotoFrame();
   }
 
   await new Promise(r => setTimeout(r, 200));
@@ -757,13 +709,9 @@ async function startARCamera(presetFrameSrc = null) {
       console.log(e);
     }
   }
-
-  if (presetFrameSrc) {
-    await upgradeCameraResolution();
-  }
 }
 
-function showFrameUI(frameSrc) {
+function activatePhotoFrame(frameSrc) {
   isFrameActive = true;
   frame.src = frameSrc;
 
@@ -780,7 +728,7 @@ function showFrameUI(frameSrc) {
   backBtn.style.display = "none";          
 }
 
-function hideFrameUI() {
+function resetPhotoFrame() {
   isFrameActive = false;
   photoFrameOverlay.style.display = "none";
   captureBtn.style.display = "none";
@@ -790,20 +738,10 @@ function hideFrameUI() {
   backBtn.style.display = "block";
 }
 
-async function activatePhotoFrame(frameSrc) {
-  showFrameUI(frameSrc);
-  await upgradeCameraResolution();
-}
-
-async function resetPhotoFrame() {
-  hideFrameUI();
-  await restoreCameraResolution();
-}
-
 async function handleCloseFrame() {
   if (launchedFromHint) {
     await stopARCamera();
-    hideFrameUI();
+    resetPhotoFrame();
     mainScene.style.display = "none";
     backBtn.style.display = "none";
     menuScreen.style.display = "flex";
@@ -811,7 +749,7 @@ async function handleCloseFrame() {
     hintScreen.style.display = "flex";
     launchedFromHint = false;
   } else {
-    await resetPhotoFrame();
+    resetPhotoFrame();
   }
 }
 
@@ -819,7 +757,7 @@ startBtn.addEventListener("click", () => startARCamera(null));
 
 backBtn.addEventListener("click", async () => {
   await stopARCamera();
-  hideFrameUI();
+  resetPhotoFrame();
   mainScene.style.display = "none";
   menuScreen.style.display = "flex";
   backBtn.style.display = "none";
@@ -892,7 +830,7 @@ closeIosPreviewBtn.addEventListener("click", () => {
   iosPreviewModal.style.display = "none";
 });
 
-// 画面に表示されている<video>の位置とサイズを基準にそのまま切り抜く（上下の白余白ゼロ）
+// 引き延ばし・余白ゼロ＆高画質補間で撮影する処理
 captureBtn.addEventListener("click", async () => {
   try {
     captureBtn.style.display = "none";
@@ -905,53 +843,42 @@ captureBtn.addEventListener("click", async () => {
       return;
     }
 
+    // 画面の縦横比に合わせて高精細キャンバスを作成
+    const dpr = Math.min(window.devicePixelRatio || 2, 3);
     const screenW = window.innerWidth;
     const screenH = window.innerHeight;
-    const dpr = Math.min(window.devicePixelRatio || 2, 3);
-    const scale = Math.max(dpr, video.videoHeight / screenH);
+    canvas.width = Math.round(screenW * dpr);
+    canvas.height = Math.round(screenH * dpr);
 
-    canvas.width = Math.round(screenW * scale);
-    canvas.height = Math.round(screenH * scale);
-
-    // 万が一の隙間でも白が混じらないよう背景を黒で塗りつぶす
-    ctx.fillStyle = "#000000";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+    // 拡大時のジャギー（ギザギザ）を抑える最高品質スムージング
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
-    // MindARが配置した<video>の実際の表示矩形をそのまま使って描画する
-    const rect = video.getBoundingClientRect();
-    if (rect.width > 0 && rect.height > 0) {
-      const drawX = rect.left * scale;
-      const drawY = rect.top * scale;
-      const drawW = rect.width * scale;
-      const drawH = rect.height * scale;
-      ctx.drawImage(video, drawX, drawY, drawW, drawH);
+    // 画面表示と同じ「中央合わせ（cover）」でカメラ映像を切り抜いて描画（引き延ばし・余白ゼロ）
+    const videoAspect = video.videoWidth / video.videoHeight;
+    const canvasAspect = canvas.width / canvas.height;
+    let drawW, drawH, offsetX, offsetY;
+
+    if (videoAspect > canvasAspect) {
+      drawH = canvas.height;
+      drawW = canvas.height * videoAspect;
+      offsetX = (canvas.width - drawW) / 2;
+      offsetY = 0;
     } else {
-      // フォールバック：画面全体を覆うcover計算
-      const videoAspect = video.videoWidth / video.videoHeight;
-      const canvasAspect = canvas.width / canvas.height;
-      let drawW, drawH, offsetX, offsetY;
-      if (videoAspect > canvasAspect) {
-        drawH = canvas.height;
-        drawW = canvas.height * videoAspect;
-        offsetX = (canvas.width - drawW) / 2;
-        offsetY = 0;
-      } else {
-        drawW = canvas.width;
-        drawH = canvas.width / videoAspect;
-        offsetX = 0;
-        offsetY = (canvas.height - drawH) / 2;
-      }
-      ctx.drawImage(video, offsetX, offsetY, drawW, drawH);
+      drawW = canvas.width;
+      drawH = canvas.width / videoAspect;
+      offsetX = 0;
+      offsetY = (canvas.height - drawH) / 2;
     }
+
+    ctx.drawImage(video, offsetX, offsetY, drawW, drawH);
 
     // フレーム画像を画面サイズぴったりに重ねて描画
     if (frame.complete) {
       ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
     }
 
+    // JPEG圧縮の劣化をほぼゼロ（0.98）にする
     const imageURL = canvas.toDataURL("image/jpeg", 0.98);
     if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
       iosPreviewImg.src = imageURL;
