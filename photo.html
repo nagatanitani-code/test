@@ -11,6 +11,7 @@
 body{
   margin:0;
   overflow:hidden;
+  background:#000;
   font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', sans-serif;
 }
 
@@ -404,6 +405,18 @@ body{
   cursor: pointer;
 }
 
+/* 超高画質撮影用カメラ映像（MindARとは分離して引き延ばし・黒枠を完全防止） */
+#hdCameraVideo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+  z-index: 9997;
+  background: #000;
+}
+
 #photoFrameOverlay {
   position: fixed;
   inset: 0;
@@ -622,6 +635,9 @@ device-orientation-permission-ui="enabled:false">
   <button id="closeExplainBtn" class="backBtn">戻る</button>
 </div>
 
+<!-- 超高画質撮影用ビデオ -->
+<video id="hdCameraVideo" autoplay playsinline muted></video>
+
 <div id="photoFrameOverlay">
   <img src="frame.png" id="overlayFrameImg">
 </div>
@@ -649,6 +665,7 @@ const captureBtn = el("#captureBtn");
 const photoFrameOverlay = el("#photoFrameOverlay");
 const closeFrameBtn = el("#closeFrameBtn");
 const bodyRoot = el("#bodyRoot");
+const hdCameraVideo = el("#hdCameraVideo");
 
 const mapZoomModal = el("#mapZoomModal");
 const mapZoomImg = el("#mapZoomImg");
@@ -665,6 +682,7 @@ const frame = el("#overlayFrameImg");
 
 let isFrameActive = false;
 let launchedFromHint = false;
+let hdStream = null;
 
 const photoSpots = [
   { targetId: "#targetPhoto1", spotId: "8",  frameSrc: "frame.png" },
@@ -672,33 +690,64 @@ const photoSpots = [
   { targetId: "#targetPhoto3", spotId: "10", frameSrc: "frame3.png" }
 ];
 
+// MindARのシステムと低画質ビデオだけを確実に停止・削除する
 async function stopARCamera() {
   const arSystem = mainScene.systems["mindar-image-system"];
   if (arSystem) {
     try { await arSystem.stop(); } catch(e) { console.log(e); }
   }
 
-  const video = el("video");
-  if (video) {
-    if (video.srcObject) {
-      video.srcObject.getTracks().forEach(t => t.stop()); 
+  document.querySelectorAll("video").forEach(v => {
+    if (v.id === "hdCameraVideo") return;
+    if (v.srcObject) {
+      v.srcObject.getTracks().forEach(t => t.stop());
     }
-    video.remove(); 
+    v.remove();
+  });
+}
+
+// 高画質カメラを停止する
+function stopHDCamera() {
+  if (hdStream) {
+    hdStream.getTracks().forEach(t => t.stop());
+    hdStream = null;
+  }
+  hdCameraVideo.srcObject = null;
+  hdCameraVideo.style.display = "none";
+}
+
+// MindARを停止し、標準カメラ並みの高画質カメラに切り替える
+async function switchToHighResCamera() {
+  await stopARCamera();
+  mainScene.style.display = "none";
+  stopHDCamera();
+
+  try {
+    // 縦向き（ポートレート）前提で高解像度をリクエスト（スマホが自動で最適な4:3または16:9のフルHDを選択）
+    hdStream = await navigator.mediaDevices.getUserMedia({
+      audio: false,
+      video: {
+        facingMode: { ideal: "environment" },
+        width: { ideal: 1920 },
+        height: { ideal: 1080 }
+      }
+    });
+    hdCameraVideo.srcObject = hdStream;
+    hdCameraVideo.style.display = "block";
+    await hdCameraVideo.play();
+  } catch (e) {
+    console.error("高画質カメラ起動エラー:", e);
+    alert("カメラの切り替えに失敗しました。もう一度お試しください。");
   }
 }
 
-async function startARCamera(presetFrameSrc = null) {
+// MindAR（マーカー読み取りモード）を開始する
+async function startARScanner() {
+  stopHDCamera();
   menuScreen.style.display = "none";
   hintScreen.style.display = "none";
   mainScene.style.display = "block";
-
-  if (presetFrameSrc) {
-    launchedFromHint = true;
-    activatePhotoFrame(presetFrameSrc);
-  } else {
-    launchedFromHint = false;
-    resetPhotoFrame();
-  }
+  hideFrameUI();
 
   await new Promise(r => setTimeout(r, 200));
   const arSystem = mainScene.systems["mindar-image-system"];
@@ -711,7 +760,16 @@ async function startARCamera(presetFrameSrc = null) {
   }
 }
 
-function activatePhotoFrame(frameSrc) {
+// 「場所確認」から直接高画質カメラで撮影を始める
+async function startDirectHDShoot(presetFrameSrc) {
+  launchedFromHint = true;
+  menuScreen.style.display = "none";
+  hintScreen.style.display = "none";
+  showFrameUI(presetFrameSrc);
+  await switchToHighResCamera();
+}
+
+function showFrameUI(frameSrc) {
   isFrameActive = true;
   frame.src = frameSrc;
 
@@ -728,7 +786,7 @@ function activatePhotoFrame(frameSrc) {
   backBtn.style.display = "none";          
 }
 
-function resetPhotoFrame() {
+function hideFrameUI() {
   isFrameActive = false;
   photoFrameOverlay.style.display = "none";
   captureBtn.style.display = "none";
@@ -738,10 +796,17 @@ function resetPhotoFrame() {
   backBtn.style.display = "block";
 }
 
+async function activatePhotoFrame(frameSrc) {
+  if (isFrameActive) return;
+  launchedFromHint = false;
+  showFrameUI(frameSrc);
+  await switchToHighResCamera();
+}
+
 async function handleCloseFrame() {
+  stopHDCamera();
   if (launchedFromHint) {
-    await stopARCamera();
-    resetPhotoFrame();
+    hideFrameUI();
     mainScene.style.display = "none";
     backBtn.style.display = "none";
     menuScreen.style.display = "flex";
@@ -749,15 +814,20 @@ async function handleCloseFrame() {
     hintScreen.style.display = "flex";
     launchedFromHint = false;
   } else {
-    resetPhotoFrame();
+    // 読み込み開始から入った場合は再びAR読み取りモードに戻る
+    await startARScanner();
   }
 }
 
-startBtn.addEventListener("click", () => startARCamera(null));
+startBtn.addEventListener("click", () => {
+  launchedFromHint = false;
+  startARScanner();
+});
 
 backBtn.addEventListener("click", async () => {
   await stopARCamera();
-  resetPhotoFrame();
+  stopHDCamera();
+  hideFrameUI();
   mainScene.style.display = "none";
   menuScreen.style.display = "flex";
   backBtn.style.display = "none";
@@ -802,7 +872,7 @@ document.querySelectorAll(".hint-set-card .cell-frame").forEach(frameCell => {
     const realFrameSrc = card.getAttribute("data-frame-src");
 
     if (localStorage.getItem(`ar_spot_scanned_${spotId}`) === "true") {
-      startARCamera(realFrameSrc);
+      startDirectHDShoot(realFrameSrc);
     }
   });
 });
@@ -830,31 +900,33 @@ closeIosPreviewBtn.addEventListener("click", () => {
   iosPreviewModal.style.display = "none";
 });
 
-// 引き延ばし・余白ゼロ＆高画質補間で撮影する処理
+// 高画質カメラ映像を画面の見たままの比率（cover）で超高精細保存
 captureBtn.addEventListener("click", async () => {
   try {
     captureBtn.style.display = "none";
     closeFrameBtn.style.display = "none";
-    const video = el("video");
+
+    const video = hdCameraVideo;
     if (!video || !video.videoWidth || !video.videoHeight) {
-      alert("カメラ取得失敗");
+      alert("カメラ準備中です。少し待ってからもう一度押してください。");
       captureBtn.style.display = "block";
       closeFrameBtn.style.display = "block";
       return;
     }
 
-    // 画面の縦横比に合わせて高精細キャンバスを作成
-    const dpr = Math.min(window.devicePixelRatio || 2, 3);
+    // カメラの実解像度またはRetina高精細解像度の高い方に合わせてCanvasを作成
     const screenW = window.innerWidth;
     const screenH = window.innerHeight;
-    canvas.width = Math.round(screenW * dpr);
-    canvas.height = Math.round(screenH * dpr);
+    const dpr = Math.min(window.devicePixelRatio || 2, 3);
+    const scale = Math.max(dpr, video.videoHeight / screenH);
 
-    // 拡大時のジャギー（ギザギザ）を抑える最高品質スムージング
+    canvas.width = Math.round(screenW * scale);
+    canvas.height = Math.round(screenH * scale);
+
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
-    // 画面表示と同じ「中央合わせ（cover）」でカメラ映像を切り抜いて描画（引き延ばし・余白ゼロ）
+    // CSSの object-fit: cover と全く同じ計算で切り抜き描画（引き延ばし・余白ゼロ）
     const videoAspect = video.videoWidth / video.videoHeight;
     const canvasAspect = canvas.width / canvas.height;
     let drawW, drawH, offsetX, offsetY;
@@ -878,8 +950,7 @@ captureBtn.addEventListener("click", async () => {
       ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
     }
 
-    // JPEG圧縮の劣化をほぼゼロ（0.98）にする
-    const imageURL = canvas.toDataURL("image/jpeg", 0.98);
+    const imageURL = canvas.toDataURL("image/jpeg", 0.96);
     if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
       iosPreviewImg.src = imageURL;
       iosPreviewModal.style.display = "flex";
