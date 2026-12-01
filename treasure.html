@@ -430,6 +430,7 @@ body {
   <a-entity id="targetTreasure3" mindar-image-target="targetIndex:15"><a-plane width="0.01" height="0.01" visible="false"></a-plane></a-entity>
   <a-entity id="targetTreasure4" mindar-image-target="targetIndex:16"><a-plane width="0.01" height="0.01" visible="false"></a-plane></a-entity>
   <a-entity id="targetTreasure5" mindar-image-target="targetIndex:17"><a-plane width="0.01" height="0.01" visible="false"></a-plane></a-entity>
+  <a-entity id="targetTreasure6" mindar-image-target="targetIndex:18"><a-plane width="0.01" height="0.01" visible="false"></a-plane></a-entity>
 </a-scene>
 
 <div id="menuScreen" class="treasureBg">
@@ -463,7 +464,7 @@ body {
 
 <div id="treasureBox">
   <div id="treasureTitle">お宝発見数</div>
-  <div id="treasureCount">0 / 5</div>
+  <div id="treasureCount">0 / 6</div>
   <img id="treasureImage" src="">
 </div>
 
@@ -487,7 +488,7 @@ body {
       <li>「場所確認」に眠る古文書の手がかりを頼りに、怪しい場所（マーカー）を探しましょう。下のような絵がマーカーです。</li>
       <img src="treasure_img.jpg" class="explainMarkerImg" alt="スタンプマーカーの例">    
       <li>見つけた場所にカメラをまっすぐかざすと、空間から隠された「秘宝」がその姿を現します！</li>
-      <li>5つのお宝のうち<strong>「あたり」は3つ</strong>！3つすべて見つけると特製壁紙がゲットできます！</li>
+      <li>6つのお宝のうち<strong>「あたり」は3つ</strong>！3つすべて見つけると特製壁紙がゲットできます！</li>
     </ol>
     <div class="noticeBox">
       <strong>⚠️ ご注意（冒険の記録について）</strong>
@@ -507,6 +508,7 @@ body {
       <div id="cardTreasure3" class="treasureCardContainer" data-index="2"><div class="cardImgWrap"><img id="menuTreasure3" src="treasure_unknown.jpg"></div><div class="cardBottomBar"><div id="treasureText3" class="cardBottomText not-found-text">3 お宝 まだ未発見</div></div></div>
       <div id="cardTreasure4" class="treasureCardContainer" data-index="3"><div class="cardImgWrap"><img id="menuTreasure4" src="treasure_unknown.jpg"></div><div class="cardBottomBar"><div id="treasureText4" class="cardBottomText not-found-text">4 お宝 まだ未発見</div></div></div>
       <div id="cardTreasure5" class="treasureCardContainer" data-index="4"><div class="cardImgWrap"><img id="menuTreasure5" src="treasure_unknown.jpg"></div><div class="cardBottomBar"><div id="treasureText5" class="cardBottomText not-found-text">5 お宝 まだ未発見</div></div></div>
+      <div id="cardTreasure6" class="treasureCardContainer" data-index="5"><div class="cardImgWrap"><img id="menuTreasure6" src="treasure_unknown.jpg"></div><div class="cardBottomBar"><div id="treasureText6" class="cardBottomText not-found-text">6 お宝 まだ未発見</div></div></div>
     </div>
   </div>
   <button id="closeTreasureBtn" class="backBtn">戻る</button>
@@ -542,7 +544,7 @@ body {
 
 <script>
 const state = {
-  treasures: [false, false, false, false, false], 
+  treasures: [false, false, false, false, false, false], 
   get foundCount() { return state.treasures.filter(Boolean).length; },
   // あたりを発見した数
   get foundAtariCount() {
@@ -554,14 +556,15 @@ const state = {
   get isAtariComplete() {
     return state.config.every((item, idx) => !item.isAtari || state.treasures[idx]);
   },
-  total: 5,
+  total: 6,
   // 1番・3番・5番の3つを「あたり(isAtari: true)」に設定（別の番号にしたい場合は true/false を入れ替えてください）
   config: [
     { id: "Treasure1", isAtari: true,  src: "takara1.png", detailSrc: "当たり.png", msg: "あたり<br>発見！！", desc: "1 お宝（あたり）" },
     { id: "Treasure2", isAtari: false, src: "takara2.png", detailSrc: "ハズレ.png", msg: "はずれ<br>発見...", desc: "2 お宝（はずれ）" },
     { id: "Treasure3", isAtari: true,  src: "takara3.png", detailSrc: "当たり.png", msg: "あたり<br>発見！！", desc: "3 お宝（あたり）" },
     { id: "Treasure4", isAtari: false, src: "takara4.png", detailSrc: "ハズレ.png", msg: "はずれ<br>発見...", desc: "4 お宝（はずれ）" },
-    { id: "Treasure5", isAtari: true,  src: "takara5.png", detailSrc: "当たり.png", msg: "あたり<br>発見！！", desc: "5 お宝（あたり）" }
+    { id: "Treasure5", isAtari: true,  src: "takara5.png", detailSrc: "当たり.png", msg: "あたり<br>発見！！", desc: "5 お宝（あたり）" },
+    { id: "Treasure6", isAtari: false, src: "takara6.png", detailSrc: "ハズレ.png", msg: "はずれ<br>発見...", desc: "6 お宝（はずれ）" }
   ]
 };
 
@@ -584,18 +587,18 @@ const UI = {
   treasureDetailModal: document.querySelector("#treasureDetailModal"),
   modalDetailImg: document.querySelector("#modalDetailImg"),
   modalDetailDesc: document.querySelector("#modalDetailDesc"),
-  menuTreasures: [1,2,3,4,5].map(i => document.querySelector(`#menuTreasure${i}`)),
-  cardTreasures: [1,2,3,4,5].map(i => document.querySelector(`#cardTreasure${i}`)),
-  treasureTexts: [1,2,3,4,5].map(i => document.querySelector(`#treasureText${i}`))
+  menuTreasures: [1,2,3,4,5,6].map(i => document.querySelector(`#menuTreasure${i}`)),
+  cardTreasures: [1,2,3,4,5,6].map(i => document.querySelector(`#cardTreasure${i}`)),
+  treasureTexts: [1,2,3,4,5,6].map(i => document.querySelector(`#treasureText${i}`))
 };
 
 function saveGame() {
-  localStorage.setItem("treasureSave_v5", JSON.stringify(state.treasures));
+  localStorage.setItem("treasureSave_v6", JSON.stringify(state.treasures));
 }
 
 function loadGame() {
   try {
-    const saved = JSON.parse(localStorage.getItem("treasureSave_v5"));
+    const saved = JSON.parse(localStorage.getItem("treasureSave_v6"));
     if (Array.isArray(saved) && saved.length === state.total) {
       state.treasures = saved;
     }
@@ -778,3 +781,8 @@ loadGame();
 
 </body>
 </html>
+```[cite: 3]
+
+**確認・調整ポイント**
+* `targets.mind` 内の6つ目のお宝用マーカーのインデックスが `18` 以外の場合は、`<a-entity id="targetTreasure6" mindar-image-target="targetIndex:18">` の数字を合わせてください。
+* 6つ目を「あたり」にしたい場合は、`state.config` の `Treasure6` の `isAtari` を `true` に変更してください（現在の設定では `1・3・5番` の3つが「あたり」になっています）。
