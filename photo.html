@@ -134,8 +134,8 @@ body{
   display:none;
   flex-direction:column;
   align-items:center;
-  gap:25px;
-  padding: 40px 20px;
+  gap:20px;
+  padding: 36px 20px;
   box-sizing: border-box;
   background: linear-gradient(180deg, #e6f2ff 0%, #ffffff 100%); 
   z-index:20000;
@@ -152,7 +152,7 @@ body{
   font-size: 13px;
   color: #2c445e;
   font-weight: bold;
-  margin-top: -12px;
+  margin-top: -10px;
   text-align: center;
   line-height: 1.5;
 }
@@ -163,109 +163,122 @@ body{
   gap: 20px;
   width: 100%;
   max-width: 480px; 
-  padding: 10px 4px;
+  padding: 6px 4px;
   box-sizing: border-box;
 }
 
-.hint-set-card {
-  display: grid;
-  grid-template-columns: 1fr 1.2fr; 
+/* 共通の場所カード */
+.shared-location-card {
   background: #ffffff;
   border-radius: 24px;
-  overflow: hidden;
+  padding: 16px;
   box-shadow: 0 8px 20px rgba(0, 48, 120, 0.1);
-  border: 2px solid rgba(77, 160, 255, 0.15);
-  position: relative;
-}
-
-.hint-set-card.is-unlocked {
-  border: 2px solid #28a745;
-  box-shadow: 0 8px 22px rgba(40, 167, 69, 0.2);
-}
-
-.set-cell {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
+  border: 2px solid rgba(77, 160, 255, 0.2);
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-}
-
-.cell-frame {
-  aspect-ratio: 1 / 1;
-  background: #f4f9ff;
-  border-right: 2px dashed rgba(77, 160, 255, 0.25); 
-}
-
-.hint-set-card.is-unlocked .cell-frame {
+  gap: 12px;
   cursor: pointer;
 }
-.hint-set-card.is-unlocked .cell-frame:active {
-  opacity: 0.8;
+.shared-location-card:active {
+  opacity: 0.9;
 }
 
-.cell-location {
-  background: #f8fafc;
-  cursor: pointer;
-  justify-content: space-between;
-  padding: 8px;
-  box-sizing: border-box;
-}
-.cell-location:active {
-  opacity: 0.85;
+.shared-location-header {
+  font-size: 14px;
+  font-weight: bold;
+  color: #0077cc;
+  background: #e6f2ff;
+  padding: 4px 14px;
+  border-radius: 12px;
 }
 
-.set-cell img {
-  width: 100%;
-  height: 100%;
-}
-.cell-frame img {
-  object-fit: contain; 
-  padding: 8px;
-  box-sizing: border-box;
-}
-
-.cell-location .map-img-wrap {
+.shared-location-card .map-img-wrap {
   position: relative;
   width: 100%;
-  flex: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  border-radius: 12px;
-  background: #ffffff;
+  border-radius: 14px;
+  background: #f8fafc;
 }
-.cell-location img {
+
+.shared-location-card img {
   width: 100%;
-  height: 100%;
-  max-height: 140px;
+  max-height: 210px;
   object-fit: contain;
+  display: block;
 }
 
 .zoom-badge {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 8px;
+  right: 8px;
   background: rgba(0, 0, 0, 0.65);
   color: white;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: bold;
-  padding: 3px 7px;
-  border-radius: 8px;
+  padding: 4px 9px;
+  border-radius: 10px;
   pointer-events: none;
+}
+
+.hint-text {
+  color: #2c445e;
+  font-size: 15px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* 3つのフレーム横並びグリッド */
+.frames-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+}
+
+.frame-card {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: #f4f9ff;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(0, 48, 120, 0.1);
+  border: 2px solid rgba(77, 160, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.frame-card.is-unlocked {
+  border: 2px solid #28a745;
+  box-shadow: 0 6px 18px rgba(40, 167, 69, 0.22);
+  cursor: pointer;
+}
+.frame-card.is-unlocked:active {
+  transform: scale(0.96);
+  opacity: 0.85;
+}
+
+.frame-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  padding: 6px;
+  box-sizing: border-box;
 }
 
 .cell-tag {
   position: absolute;
-  top: 8px;
-  left: 8px;
-  font-size: 11px;
+  top: 6px;
+  left: 6px;
+  font-size: 10px;
   font-weight: bold;
-  padding: 3px 8px;
-  border-radius: 10px;
+  padding: 2px 7px;
+  border-radius: 8px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.08);
   z-index: 10;
 }
@@ -276,39 +289,22 @@ body{
 
 .shoot-badge {
   position: absolute;
-  bottom: 8px;
+  bottom: 6px;
   left: 50%;
   transform: translateX(-50%);
   background: linear-gradient(135deg, #ffaa00 0%, #ff5500 100%);
   color: white;
-  font-size: 11px;
+  font-size: 10px;
   font-weight: bold;
-  padding: 4px 10px;
-  border-radius: 12px;
+  padding: 3px 8px;
+  border-radius: 10px;
   white-space: nowrap;
   box-shadow: 0 2px 6px rgba(0,0,0,0.25);
   display: none;
   z-index: 10;
 }
-.hint-set-card.is-unlocked .shoot-badge {
+.frame-card.is-unlocked .shoot-badge {
   display: block;
-}
-
-.hint-overlay {
-  width: 100%;
-  padding-top: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-}
-
-.hint-text {
-  color: #2c445e;
-  font-size: 12px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 1.35;
 }
 
 #mapZoomModal {
@@ -556,56 +552,36 @@ device-orientation-permission-ui="enabled:false">
 
 <div id="hintScreen">
   <h1 style="margin: 0; font-size: 38px;">場所確認</h1>
-  <div class="hintSubGuide">獲得済みフレームをタップで撮影！<br>右の地図をタップすると拡大できるよ！</div>
+  <div class="hintSubGuide">地図をタップすると拡大できるよ！<br>獲得済みフレームをタップで撮影！</div>
   <div class="hintContainer">
-    <div class="hint-set-card" data-spot-id="8" data-frame-src="frame.png">
-      <div class="set-cell cell-frame">
-        <span class="cell-tag tag-frame">未獲得</span>
-        <img src="unknown_photo.jpg" class="frame-preview-img">
-        <span class="shoot-badge">📸 タップで撮影</span>
+    <!-- 共通の場所カード（1つに統合） -->
+    <div class="shared-location-card" id="sharedLocationCard">
+      <div class="shared-location-header">📍 フォトスポットの場所</div>
+      <div class="map-img-wrap">
+        <img src="hint_p.jpg">
+        <span class="zoom-badge">🔍 タップで拡大</span>
       </div>
-      <div class="set-cell cell-location">
-        <div class="map-img-wrap">
-          <img src="hint_p.jpg">
-          <span class="zoom-badge">🔍 拡大</span>
-        </div>
-        <div class="hint-overlay">
-          <div class="hint-text">竹やぶ入口付近栗の木近く<br>にあるよ！</div>
-        </div>
-      </div>
+      <div class="hint-text">竹やぶ入口付近栗の木近くにあるよ！</div>
     </div>
 
-    <div class="hint-set-card" data-spot-id="9" data-frame-src="frame2.png">
-      <div class="set-cell cell-frame">
+    <!-- 3つのフレーム -->
+    <div class="frames-grid">
+      <div class="frame-card" data-spot-id="8" data-frame-src="frame.png">
         <span class="cell-tag tag-frame">未獲得</span>
         <img src="unknown_photo.jpg" class="frame-preview-img">
-        <span class="shoot-badge">📸 タップで撮影</span>
+        <span class="shoot-badge">📸 撮影する</span>
       </div>
-      <div class="set-cell cell-location">
-        <div class="map-img-wrap">
-          <img src="hint_p2.jpg">
-          <span class="zoom-badge">🔍 拡大</span>
-        </div>
-        <div class="hint-overlay">
-          <div class="hint-text">竹やぶ入口付近栗の木近く<br>にあるよ！</div>
-        </div>
-      </div>
-    </div>
 
-    <div class="hint-set-card" data-spot-id="10" data-frame-src="frame3.png">
-      <div class="set-cell cell-frame">
+      <div class="frame-card" data-spot-id="9" data-frame-src="frame2.png">
         <span class="cell-tag tag-frame">未獲得</span>
         <img src="unknown_photo.jpg" class="frame-preview-img">
-        <span class="shoot-badge">📸 タップで撮影</span>
+        <span class="shoot-badge">📸 撮影する</span>
       </div>
-      <div class="set-cell cell-location">
-        <div class="map-img-wrap">
-          <img src="hint_p3.jpg">
-          <span class="zoom-badge">🔍 拡大</span>
-        </div>
-        <div class="hint-overlay">
-          <div class="hint-text">竹やぶ入口付近栗の木近く<br>にあるよ！</div>
-        </div>
+
+      <div class="frame-card" data-spot-id="10" data-frame-src="frame3.png">
+        <span class="cell-tag tag-frame">未獲得</span>
+        <img src="unknown_photo.jpg" class="frame-preview-img">
+        <span class="shoot-badge">📸 撮影する</span>
       </div>
     </div>
   </div>
@@ -723,7 +699,6 @@ async function switchToHighResCamera() {
   stopHDCamera();
 
   try {
-    // 縦向き（ポートレート）前提で高解像度をリクエスト（スマホが自動で最適な4:3または16:9のフルHDを選択）
     hdStream = await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: {
@@ -814,7 +789,6 @@ async function handleCloseFrame() {
     hintScreen.style.display = "flex";
     launchedFromHint = false;
   } else {
-    // 読み込み開始から入った場合は再びAR読み取りモードに戻る
     await startARScanner();
   }
 }
@@ -845,7 +819,7 @@ el("#closeExplainBtn").addEventListener("click", () => { explainScreen.style.dis
 closeFrameBtn.addEventListener("click", handleCloseFrame);
 
 function updateHintPreviewUI() {
-  document.querySelectorAll(".hint-set-card").forEach(card => {
+  document.querySelectorAll(".frame-card").forEach(card => {
     const spotId = card.getAttribute("data-spot-id");         
     const realFrameSrc = card.getAttribute("data-frame-src"); 
     const tag = card.querySelector(".cell-tag");
@@ -865,9 +839,8 @@ function updateHintPreviewUI() {
   });
 }
 
-document.querySelectorAll(".hint-set-card .cell-frame").forEach(frameCell => {
-  frameCell.addEventListener("click", () => {
-    const card = frameCell.closest(".hint-set-card");
+document.querySelectorAll(".frame-card").forEach(card => {
+  card.addEventListener("click", () => {
     const spotId = card.getAttribute("data-spot-id");
     const realFrameSrc = card.getAttribute("data-frame-src");
 
@@ -877,15 +850,16 @@ document.querySelectorAll(".hint-set-card .cell-frame").forEach(frameCell => {
   });
 });
 
-document.querySelectorAll(".hint-set-card .cell-location").forEach(locCell => {
-  locCell.addEventListener("click", () => {
-    const img = locCell.querySelector("img");
-    const text = locCell.querySelector(".hint-text");
+const sharedLocationCard = el("#sharedLocationCard");
+if (sharedLocationCard) {
+  sharedLocationCard.addEventListener("click", () => {
+    const img = sharedLocationCard.querySelector("img");
+    const text = sharedLocationCard.querySelector(".hint-text");
     if (img) mapZoomImg.src = img.src;
     if (text) mapZoomCaption.innerHTML = text.innerHTML;
     mapZoomModal.style.display = "flex";
   });
-});
+}
 
 closeMapZoomBtn.addEventListener("click", () => {
   mapZoomModal.style.display = "none";
@@ -914,7 +888,6 @@ captureBtn.addEventListener("click", async () => {
       return;
     }
 
-    // カメラの実解像度またはRetina高精細解像度の高い方に合わせてCanvasを作成
     const screenW = window.innerWidth;
     const screenH = window.innerHeight;
     const dpr = Math.min(window.devicePixelRatio || 2, 3);
@@ -926,7 +899,6 @@ captureBtn.addEventListener("click", async () => {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
 
-    // CSSの object-fit: cover と全く同じ計算で切り抜き描画（引き延ばし・余白ゼロ）
     const videoAspect = video.videoWidth / video.videoHeight;
     const canvasAspect = canvas.width / canvas.height;
     let drawW, drawH, offsetX, offsetY;
@@ -945,7 +917,6 @@ captureBtn.addEventListener("click", async () => {
 
     ctx.drawImage(video, offsetX, offsetY, drawW, drawH);
 
-    // フレーム画像を画面サイズぴったりに重ねて描画
     if (frame.complete) {
       ctx.drawImage(frame, 0, 0, canvas.width, canvas.height);
     }
@@ -985,3 +956,4 @@ window.addEventListener("touchmove", () => {}, { passive: true });
 </script>
 </body>
 </html>
+```[cite: 2]
